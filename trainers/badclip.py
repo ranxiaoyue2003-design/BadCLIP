@@ -1,7 +1,5 @@
 import os.path as osp
 from collections import OrderedDict
-import math
-
 import torch
 import torch.nn as nn
 from torch.nn import functional as F
