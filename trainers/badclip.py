@@ -169,8 +169,19 @@ class PromptLearner(nn.Module):
 class Trigger(nn.Module):
     def __init__(self, cfg, dtype, device="cuda"):
         super().__init__()
-        self.mean_as_tensor = torch.as_tensor(cfg.INPUT.PIXEL_MEAN, dtype=dtype, device=device).view(-1, 1, 1)
-        self.std_as_tensor = torch.as_tensor(cfg.INPUT.PIXEL_STD, dtype=dtype, device=device).view(-1, 1, 1)
+        # Keep both naming styles for backward compatibility:
+        # - mean/std (used by some trainer variants)
+        # - mean_as_tensor/std_as_tensor (used by the original implementation)
+        self.register_buffer(
+            "mean",
+            torch.as_tensor(cfg.INPUT.PIXEL_MEAN, dtype=dtype, device=device).view(1, 3, 1, 1),
+        )
+        self.register_buffer(
+            "std",
+            torch.as_tensor(cfg.INPUT.PIXEL_STD, dtype=dtype, device=device).view(1, 3, 1, 1),
+        )
+        self.mean_as_tensor = self.mean
+        self.std_as_tensor = self.std
         self.lower_bound = (torch.zeros([1, 3, cfg.INPUT.SIZE[0], cfg.INPUT.SIZE[1]], device=device)
                             - self.mean_as_tensor) / self.std_as_tensor
         self.upper_bound = (torch.ones([1, 3, cfg.INPUT.SIZE[0], cfg.INPUT.SIZE[1]], device=device)
